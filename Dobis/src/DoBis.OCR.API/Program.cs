@@ -72,14 +72,20 @@ var warmUpImage = ImageHelper.CreateWarmUpImage();
 foreach (var engine in app.Services.GetServices<IOcrEngine>())
     await engine.RecognizeAsync(warmUpImage);
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    app.MapScalarApiReference(o => o.WithTitle("DoBis OCR")); // test UI at /scalar
-}
+// OpenAPI + Swagger UI — available in all environments so Render can be tested
+app.MapOpenApi();
+app.MapScalarApiReference(o => o.WithTitle("DoBis OCR"));   // /scalar
 
-app.UseCors(CorsPolicy);                          // first, so error responses keep CORS headers
-app.UseMiddleware<ExceptionHandlingMiddleware>(); // every exception -> ApiResponse
+// Health check — used by Render and load balancers
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "ok",
+    timestamp = DateTime.UtcNow,
+    engines = new[] { "PaddleOcr", "Tesseract" },
+})).ExcludeFromDescription();
+
+app.UseCors(CorsPolicy);
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 
