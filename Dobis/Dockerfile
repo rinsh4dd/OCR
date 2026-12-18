@@ -9,7 +9,10 @@ RUN dotnet publish src/DoBis.OCR.API/DoBis.OCR.API.csproj \
     -c Release -r linux-x64 --no-self-contained \
     -o /app/publish
 
-RUN find /app/publish/runtimes -name '*.so*' -exec cp {} /app/publish/ \;
+RUN for pkg in opencvsharp4.runtime.linux-x64 sdcb.paddleinference.runtime.linux-x64; do \
+        find /root/.nuget/packages/$pkg -name '*.so*' -exec cp {} /app/publish/ \; ; \
+    done \
+    && test -f /app/publish/libOpenCvSharpExtern.so
 
 # ── Legacy Tesseract 4 ────────────────────────────────────────────────────────
 # OpenCV's native library links against libtesseract.so.4, which Ubuntu 24.04 does not ship.
