@@ -15,7 +15,7 @@ WORKDIR /app
 
 # Native libs: Tesseract, OpenCV, PaddleOCR
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libtesseract5 libleptonica6 \
+    tesseract-ocr \
     libgomp1 libgl1 libglib2.0-0 libgdiplus \
     curl \
     && rm -rf /var/lib/apt/lists/*
