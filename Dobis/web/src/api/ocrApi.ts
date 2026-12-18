@@ -1,6 +1,6 @@
 import type { ApiResponse, DocumentExtractionResult, OcrEngine } from '../types/ocr';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5133').replace(/\/$/, '');
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'https://ocr.rinshad.site').replace(/\/$/, '');
 
 export const ENGINES: Record<OcrEngine, { label: string; path: string; description: string }> = {
   PaddleOcr: {
