@@ -20,12 +20,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Tesseract language models (gitignored because of size — downloaded here)
+# Tesseract models: eng is downloaded here; ocrb ships in the repo (copied by the publish step)
 RUN mkdir -p tessdata \
     && curl -fsSL https://github.com/tesseract-ocr/tessdata_best/raw/main/eng.traineddata \
-       -o tessdata/eng.traineddata \
-    && curl -fsSL https://github.com/Shreeshrii/tessdata_ocrb/raw/main/ocrb.traineddata \
-       -o tessdata/ocrb.traineddata
+       -o tessdata/eng.traineddata
 
 COPY --from=build /app/publish .
 

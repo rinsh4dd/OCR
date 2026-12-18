@@ -12,6 +12,7 @@ dist/
 
 # Tesseract model files (large binaries — download separately)
 *.traineddata
+!Dobis/src/DoBis.OCR.Infrastructure/tessdata/ocrb.traineddata
 
 # OS
 .DS_Store
