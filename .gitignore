@@ -1,0 +1,24 @@
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+
+# Node
+node_modules/
+dist/
+.env
+.env.local
+
+# Tesseract model files (large binaries — download separately)
+*.traineddata
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Rider / JetBrains
+.idea/
+
+# Logs
+*.log

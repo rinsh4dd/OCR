@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DoBis.OCR.API/DoBis.OCR.API.csproj" />
+    <Project Path="src/DoBis.OCR.Application/DoBis.OCR.Application.csproj" />
+    <Project Path="src/DoBis.OCR.Domain/DoBis.OCR.Domain.csproj" />
+    <Project Path="src/DoBis.OCR.Infrastructure/DoBis.OCR.Infrastructure.csproj" />
+  </Folder>
+</Solution>

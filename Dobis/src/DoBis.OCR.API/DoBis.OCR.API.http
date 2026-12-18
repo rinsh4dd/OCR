@@ -1,0 +1,70 @@
+@host = http://localhost:5133
+
+### PaddleOCR - passport
+POST {{host}}/api/paddle-ocr/extract
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="passport.png"
+Content-Type: image/png
+
+< ../../samples/passport.png
+--boundary--
+
+### Tesseract - passport
+POST {{host}}/api/tesseract-ocr/extract
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="passport.png"
+Content-Type: image/png
+
+< ../../samples/passport.png
+--boundary--
+
+### PaddleOCR - ID card
+POST {{host}}/api/paddle-ocr/extract
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="id-card.png"
+Content-Type: image/png
+
+< ../../samples/id-card.png
+--boundary--
+
+### Tesseract - any document (invoice)
+POST {{host}}/api/tesseract-ocr/extract
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="invoice.png"
+Content-Type: image/png
+
+< ../../samples/invoice.png
+--boundary--
+
+### Key catalog: all document types and standard keys
+GET {{host}}/api/catalog
+
+### PaddleOCR - UAE tax invoice
+POST {{host}}/api/paddle-ocr/extract
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="tax-invoice.png"
+Content-Type: image/png
+
+< ../../samples/tax-invoice.png
+--boundary--
+
+### Tesseract - receipt
+POST {{host}}/api/tesseract-ocr/extract
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="receipt.png"
+Content-Type: image/png
+
+< ../../samples/receipt.png
+--boundary--
