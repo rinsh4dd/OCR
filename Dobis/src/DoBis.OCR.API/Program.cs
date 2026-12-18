@@ -52,10 +52,8 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-// React (or any frontend) origins allowed to call the API.
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(o => o.AddPolicy(CorsPolicy, p => p
-    .WithOrigins(allowedOrigins)
+    .AllowAnyOrigin()
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
