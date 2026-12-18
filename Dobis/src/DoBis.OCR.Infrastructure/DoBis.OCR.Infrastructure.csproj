@@ -6,7 +6,6 @@
 
   <ItemGroup>
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
-    <PackageReference Include="Magick.NET-Q8-x64" Version="15.1.2" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
     <PackageReference Include="PDFtoImage" Version="6.0.0" />
@@ -22,10 +21,18 @@
     <PackageReference Include="Sdcb.PaddleInference.runtime.win64.mkl" Version="3.3.1.70" />
   </ItemGroup>
 
-  <!-- Linux native libs (Render / Docker) -->
-  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
-    <PackageReference Include="OpenCvSharp4.runtime.linux-x64" Version="4.10.0.20240717" />
-    <PackageReference Include="Sdcb.PaddleInference.runtime.linux-x64" Version="3.3.1.70" />
+  <ItemGroup Condition="'$(RuntimeIdentifier)' != 'linux-arm64'">
+    <PackageReference Include="Magick.NET-Q8-x64" Version="15.1.2" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">
+    <PackageReference Include="Magick.NET-Q8-arm64" Version="15.1.2" />
+  </ItemGroup>
+
+  <!-- Linux ARM64 native libs (Oracle server) -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">
+    <PackageReference Include="OpenCvSharp4.runtime.linux-arm64" Version="4.14.0.20261127" />
+    <PackageReference Include="Sdcb.PaddleInference.runtime.linux-arm64" Version="3.3.1.70" />
   </ItemGroup>
 
   <!-- Tesseract language data, copied next to the API exe -->
