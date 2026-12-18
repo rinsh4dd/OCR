@@ -14,18 +14,23 @@ RUN for pkg in opencvsharp4.runtime.linux-x64 sdcb.paddleinference.runtime.linux
     done \
     && test -f /app/publish/libOpenCvSharpExtern.so
 
-# ── Legacy Tesseract 4 ────────────────────────────────────────────────────────
-# OpenCV's native library links against libtesseract.so.4, which Ubuntu 24.04 does not ship.
-# Only its dependency chain is copied, so the Tesseract 5 setup in the runtime stage is unaffected.
+# ── Legacy libraries ──────────────────────────────────────────────────────────
+# OpenCvSharp's Linux native library was built against Ubuntu 22.04-era libraries
+# (Tesseract 4, FFmpeg 4, OpenEXR 2.5, GTK 2 and others). Copy its dependency tree
+# into /opt/legacy-tess so the Ubuntu 24.04 runtime's own libraries stay untouched.
 FROM ubuntu:22.04 AS legacy
-RUN apt-get update && apt-get install -y --no-install-recommends libtesseract4 \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libtesseract4 libgtk2.0-0 libavcodec58 libavformat58 libavutil56 libswscale5 \
+    libdc1394-25 libopenexr25 libopenjp2-7 libtiff5 libpng16-16 ocl-icd-libopencl1 \
     && rm -rf /var/lib/apt/lists/*
+COPY --from=build /app/publish/libOpenCvSharpExtern.so /tmp/
 RUN mkdir /legacy \
-    && cp -L /usr/lib/x86_64-linux-gnu/libtesseract.so.4 /legacy/ \
-    && ldd /usr/lib/x86_64-linux-gnu/libtesseract.so.4 \
-       | awk '/=>/ {print $3}' \
-       | grep -v -E '/(libc|libm|libpthread|libdl|librt|libgcc_s|libstdc\+\+|libgomp|ld-linux[^/]*)\.so[^/]*$' \
-       | xargs -I{} cp -L {} /legacy/
+    && ldd /tmp/libOpenCvSharpExtern.so > /tmp/ldd.txt \
+    && ! grep -q 'not found' /tmp/ldd.txt \
+    && awk '/=>/ && $3 ~ /^\// {print $3}' /tmp/ldd.txt \
+       | grep -v -E '/(libc|libm|libpthread|libdl|librt|libgcc_s|libstdc\+\+|ld-linux[^/]*)\.so[^/]*$' \
+       | xargs -I{} cp -L {} /legacy/ \
+    && ls /legacy | wc -l
 
 # ── Runtime ───────────────────────────────────────────────────────────────────
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
