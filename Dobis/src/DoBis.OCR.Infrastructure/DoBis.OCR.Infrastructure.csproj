@@ -12,7 +12,6 @@
     <PackageReference Include="Sdcb.PaddleOCR" Version="3.3.2" />
     <PackageReference Include="Sdcb.PaddleOCR.Models.Local" Version="3.3.1" />
     <PackageReference Include="Sdcb.PaddleOCR.Models.LocalV5" Version="3.3.1" />
-    <PackageReference Include="Tesseract" Version="5.2.0" />
   </ItemGroup>
 
   <!-- Windows native libs (local dev) -->
@@ -33,11 +32,6 @@
   <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">
     <PackageReference Include="OpenCvSharp4.runtime.linux-arm64" Version="4.14.0.20261127" />
     <PackageReference Include="Sdcb.PaddleInference.runtime.linux-arm64" Version="3.3.1.70" />
-  </ItemGroup>
-
-  <!-- Tesseract language data, copied next to the API exe -->
-  <ItemGroup>
-    <Content Include="tessdata\**\*.traineddata" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <PropertyGroup>

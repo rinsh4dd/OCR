@@ -2,14 +2,11 @@
 
 A .NET 10 Web API that reads an uploaded document image (passport, ID card or any other document) and returns its details as JSON.
 
-Two OCR engines are available, each with its own endpoint, so their results can be compared:
+It uses one OCR engine, PaddleOCR (PP-OCRv5):
 
 | Endpoint | Engine |
 |---|---|
 | `POST /api/paddle-ocr/extract` | PaddleOCR (PP-OCRv5) |
-| `POST /api/tesseract-ocr/extract` | Tesseract 5 |
-
-Both endpoints take the same input and return the same JSON shape.
 
 ## What it extracts
 
@@ -39,7 +36,7 @@ dotnet run --project src/DoBis.OCR.API
 ```
 
 - API: http://localhost:5133
-- Test UI in the browser: http://localhost:5133/scalar (upload a file and try both engines)
+- Test UI in the browser: http://localhost:5133/scalar (upload a file and try it)
 - Ready-made requests: `src/DoBis.OCR.API/DoBis.OCR.API.http`
 - Sample images: `samples/` (ICAO specimen passport and ID card, plus an invoice)
 
@@ -58,7 +55,7 @@ npm run dev        # http://localhost:5173
 ```
 
 - Upload by drag-and-drop or file picker, with an image preview
-- Pick **PaddleOCR**, **Tesseract** or **Compare both**. Compare runs both engines in parallel and shows a field-by-field match table
+- Pick **PaddleOCR**. (The **Tesseract** and **Compare both** options still need removing from the web app: the API no longer has a Tesseract engine.)
 - Each result shows the document type, the MRZ check status, the extracted fields, every text line with its confidence, and the raw JSON (with a copy button)
 - File type and size are checked in the browser before upload. API errors show the `message` from `ApiResponse`
 - API address: `VITE_API_BASE_URL` (default `http://localhost:5133`, see `web/.env.example`)
@@ -161,7 +158,7 @@ Clean architecture. Dependencies point inwards only.
 ```
 DoBis.OCR.API            Controllers, ApiResponse, exception middleware, startup, CORS
    │
-DoBis.OCR.Infrastructure PaddleOcrEngine, TesseractOcrEngine, image pre-processing
+DoBis.OCR.Infrastructure PaddleOcrEngine, document readers, image pre-processing
    │
 DoBis.OCR.Application    DocumentOcrService, Catalog (keys + document types), MrzParser,
                          FieldExtractor, DocumentClassifier, FieldResolver, IOcrEngine
@@ -169,11 +166,11 @@ DoBis.OCR.Application    DocumentOcrService, Catalog (keys + document types), Mr
 DoBis.OCR.Domain         Result models and enums (no dependencies)
 ```
 
-- The OCR engines sit behind `IOcrEngine`, so an engine can be added or swapped without touching the parsers or the API.
+- The OCR engine sits behind `IOcrEngine`, so it can be swapped without touching the parsers or the API.
 - All the parsing (MRZ, check digits, labels, classification) lives in Application and is plain C#. It can be unit tested without any OCR library.
 - Pipeline: OCR → MRZ (if present) → find labels and patterns → classify the document type → resolve one value per key → checks.
 - To support new wording or a new document, add labels in `Catalog/FieldCatalog.cs` or a type in `Catalog/DocumentTypeCatalog.cs`. No other code changes are needed.
-- Both OCR models load once at startup and are reused for every request.
+- The OCR model loads once at startup and is reused for every request.
 
 ## Configuration (`appsettings.json`)
 
@@ -182,21 +179,16 @@ DoBis.OCR.Domain         Result models and enums (no dependencies)
 | `Cors:AllowedOrigins` | `localhost:5173`, `localhost:3000` | Front-end origins allowed to call the API |
 | `PaddleOcr:Model` | `EnglishV5` | Also `ArabicV5`, `ChineseV5`, `LatinV5`, `KoreanV5`, … |
 | `PaddleOcr:ConsumerCount` | `1` | Number of images PaddleOCR processes at the same time |
-| `Tesseract:Language` | `eng` | Main language model |
-| `Tesseract:MrzLanguage` | `ocrb` | Model for re-reading MRZ lines (trained on the passport font) |
 
 ## Notes and limits
 
-- PaddleOCR is more accurate. Tesseract is faster but weaker on the MRZ, so it re-reads MRZ lines with an OCR-B model, and the parser fixes one or two misread characters using the check digits.
+- The MRZ parser fixes one or two misread characters using the check digits.
 - Invoice line items (the item table) are not extracted as rows yet. Only header and total fields are. The full text is still in `rawText` and `lines`.
-- Arabic labels are matched only when the OCR model reads Arabic (`ArabicV5` / `eng+ara`). The default models are English.
+- Arabic labels are matched only when the OCR model reads Arabic (`ArabicV5`). The default model is English.
 - Tested on generated sample documents (tax invoice, receipt, tenancy contract, trade licence, salary certificate, Emirates ID, passports in `samples/`), not yet on a large set of real phone photos.
-- Windows x64 native libraries are included. Linux deployment needs the Linux runtime packages for PaddleInference, OpenCvSharp and Tesseract.
+- Windows x64 native libraries are included. Linux deployment needs the Linux runtime packages for PaddleInference and OpenCvSharp.
 
 ## Third-party components
 
 - [Sdcb.PaddleOCR](https://github.com/sdcb/PaddleSharp): Apache-2.0
-- [Tesseract (.NET wrapper)](https://github.com/charlesw/tesseract): Apache-2.0
-- `eng.traineddata` from [tessdata_best](https://github.com/tesseract-ocr/tessdata_best): Apache-2.0
-- `ocrb.traineddata` from [tessdata_ocrb](https://github.com/Shreeshrii/tessdata_ocrb)
 - [Scalar](https://github.com/scalar/scalar) API test UI

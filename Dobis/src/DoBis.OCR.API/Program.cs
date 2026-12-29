@@ -47,7 +47,7 @@ builder.Services.AddOpenApi(options =>
     {
         document.Info.Title = "DoBis OCR";
         document.Info.Description = "Upload a passport, ID card or any document image and get its details as JSON. " +
-                                    "Two engines: PaddleOCR and Tesseract.";
+                                    "Engine: PaddleOCR.";
         return Task.CompletedTask;
     });
 });
@@ -79,7 +79,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "ok",
     timestamp = DateTime.UtcNow,
-    engines = new[] { "PaddleOcr", "Tesseract" },
+    engines = new[] { "PaddleOcr" },
 })).ExcludeFromDescription();
 
 app.UseCors(CorsPolicy);

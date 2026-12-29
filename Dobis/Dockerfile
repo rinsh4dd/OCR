@@ -16,7 +16,8 @@ RUN for pkg in opencvsharp4.runtime.linux-x64 sdcb.paddleinference.runtime.linux
 
 # ── Legacy libraries ──────────────────────────────────────────────────────────
 # OpenCvSharp's Linux native library was built against Ubuntu 22.04-era libraries
-# (Tesseract 4, FFmpeg 4, OpenEXR 2.5, GTK 2 and others). Copy its dependency tree
+# (libtesseract 4, FFmpeg 4, OpenEXR 2.5, GTK 2 and others). libtesseract4 is needed
+# here only because OpenCV links against it; the API itself has no Tesseract engine. Copy its dependency tree
 # into /opt/legacy-tess so the Ubuntu 24.04 runtime's own libraries stay untouched.
 FROM ubuntu:22.04 AS legacy
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -37,17 +38,11 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    tesseract-ocr \
     libgomp1 libgl1 libglib2.0-0 libgdiplus \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=legacy /legacy /opt/legacy-tess
-
-# Tesseract eng model is downloaded here; ocrb ships in the repo and arrives with the publish output
-RUN mkdir -p tessdata \
-    && curl -fsSL https://github.com/tesseract-ocr/tessdata_best/raw/main/eng.traineddata \
-       -o tessdata/eng.traineddata
 
 COPY --from=build /app/publish .
 

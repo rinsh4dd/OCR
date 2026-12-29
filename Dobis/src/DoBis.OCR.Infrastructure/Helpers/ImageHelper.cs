@@ -25,23 +25,4 @@ public static class ImageHelper
             HersheyFonts.HersheySimplex, 1.2, Scalar.Black, 2, LineTypes.AntiAlias);
         return image.ImEncode(".png");
     }
-
-    /// <summary>
-    /// Tesseract reads best from grayscale images where text is ~30px high.
-    /// Converts to grayscale and upscales small images, returns PNG bytes.
-    /// </summary>
-    public static byte[] PrepareForTesseract(byte[] imageBytes, int minHeight = 1200)
-    {
-        using var image = Decode(imageBytes);
-        using var gray = new Mat();
-        Cv2.CvtColor(image, gray, ColorConversionCodes.BGR2GRAY);
-
-        if (gray.Height < minHeight)
-        {
-            var scale = Math.Min(3.0, (double)minHeight / gray.Height);
-            Cv2.Resize(gray, gray, new Size(), scale, scale, InterpolationFlags.Cubic);
-        }
-
-        return gray.ImEncode(".png");
-    }
 }
