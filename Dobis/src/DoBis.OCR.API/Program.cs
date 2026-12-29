@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using DoBis.OCR.API.Middleware;
 using DoBis.OCR.API.Models;
+using DoBis.OCR.API.Security;
 using DoBis.OCR.Application;
 using DoBis.OCR.Application.Interfaces;
 using DoBis.OCR.Application.Services;
@@ -57,6 +58,9 @@ builder.Services.AddCors(o => o.AddPolicy(CorsPolicy, p => p
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
+// OCR endpoint protection: X-OCR-KEY header (OcrKeyAttribute) + 20 calls per minute per IP.
+builder.Services.AddOcrRateLimit();
+
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration);
@@ -83,6 +87,7 @@ app.MapGet("/health", () => Results.Ok(new
 })).ExcludeFromDescription();
 
 app.UseCors(CorsPolicy);
+app.UseRateLimiter();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseAuthorization();
 app.MapControllers();

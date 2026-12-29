@@ -59,6 +59,7 @@ npm run dev        # http://localhost:5173
 - Each result shows the document type, the MRZ check status, the extracted fields, every text line with its confidence, and the raw JSON (with a copy button)
 - File type and size are checked in the browser before upload. API errors show the `message` from `ApiResponse`
 - API address: `VITE_API_BASE_URL` (default `http://localhost:5133`, see `web/.env.example`)
+- API key: `VITE_OCR_API_KEY` (must equal the API's `OcrApiKey`), e.g. in `web/.env`
 
 Code layout: `src/api/ocrApi.ts` (API calls), `src/types/ocr.ts` (response types), `src/components/*` (UI), `src/utils/format.ts`.
 
@@ -172,10 +173,20 @@ DoBis.OCR.Domain         Result models and enums (no dependencies)
 - To support new wording or a new document, add labels in `Catalog/FieldCatalog.cs` or a type in `Catalog/DocumentTypeCatalog.cs`. No other code changes are needed.
 - The OCR model loads once at startup and is reused for every request.
 
+## Security
+
+`POST /api/paddle-ocr/extract` is protected:
+
+- **Key:** send the header `X-OCR-KEY` with the value of `OcrApiKey` (appsettings.json, or the `OcrApiKey` environment variable on the server). A missing or wrong key gets HTTP 401. An empty `OcrApiKey` turns access off.
+- **Rate limit:** at most 20 calls per minute per client IP (`CF-Connecting-IP`, then `X-Forwarded-For`, then the connection IP). More get HTTP 429 with `Retry-After: 60`.
+- `GET /health` and `GET /api/catalog` stay open (no document data).
+- The web app sends the key from `VITE_OCR_API_KEY` in `web/.env`. Anything in a browser app can be read by its users, so the rate limit is what protects the server.
+
 ## Configuration (`appsettings.json`)
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `OcrApiKey` | (random key) | Value the `X-OCR-KEY` header must have. Override on the server with the `OcrApiKey` environment variable |
 | `Cors:AllowedOrigins` | `localhost:5173`, `localhost:3000` | Front-end origins allowed to call the API |
 | `PaddleOcr:Model` | `EnglishV5` | Also `ArabicV5`, `ChineseV5`, `LatinV5`, `KoreanV5`, … |
 | `PaddleOcr:ConsumerCount` | `1` | Number of images PaddleOCR processes at the same time |

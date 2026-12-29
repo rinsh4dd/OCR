@@ -1,7 +1,9 @@
 @host = http://localhost:5133
+@key = dobis-ocr-cE2AOvUbPWeoVf0KyVmtm8TC-UrsaBFv
 
 ### PaddleOCR - passport
 POST {{host}}/api/paddle-ocr/extract
+X-OCR-KEY: {{key}}
 Content-Type: multipart/form-data; boundary=boundary
 
 --boundary
@@ -13,6 +15,7 @@ Content-Type: image/png
 
 ### PaddleOCR - ID card
 POST {{host}}/api/paddle-ocr/extract
+X-OCR-KEY: {{key}}
 Content-Type: multipart/form-data; boundary=boundary
 
 --boundary
@@ -27,6 +30,7 @@ GET {{host}}/api/catalog
 
 ### PaddleOCR - UAE tax invoice
 POST {{host}}/api/paddle-ocr/extract
+X-OCR-KEY: {{key}}
 Content-Type: multipart/form-data; boundary=boundary
 
 --boundary
