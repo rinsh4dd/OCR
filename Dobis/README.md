@@ -12,6 +12,8 @@ It uses one OCR engine, PaddleOCR (PP-OCRv5):
 
 Built for UAE personal and business documents. Every document returns the **same standard keys** (around 120, e.g. `invoiceNumber`, `supplierTrn`, `vatAmount`, `totalAmount`, `emiratesIdNumber`, `annualRent`), whatever wording the document uses. The full list is in **[docs/DOCUMENT_KEYS.md](docs/DOCUMENT_KEYS.md)** and live at `GET /api/catalog`.
 
+How to call the API (key, rate limit, request and response, errors): **[docs/API.md](docs/API.md)**.
+
 | Category | Document types recognised (`documentType`) |
 |---|---|
 | Personal | `Passport`, `EmiratesId`, `IdCard`, `ResidenceVisa`, `DrivingLicense`, `VehicleRegistration`, `SalaryCertificate`, `LabourContract`, `TenancyContract`, `UtilityBill`, `BankStatement` |
