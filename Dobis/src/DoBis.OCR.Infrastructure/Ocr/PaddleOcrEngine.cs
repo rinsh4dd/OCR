@@ -41,6 +41,11 @@ public sealed class PaddleOcrEngine : IOcrEngine, IDisposable
 
         var stopwatch = Stopwatch.StartNew();
         var result = await _ocr.Run(image, cancellationToken: ct);
+        // QueuedPaddleOcrAll completes the task on its own worker thread, so this method (and whoever awaits it)
+        // carries on running on that thread. At startup the caller is Program.Main, which would then run
+        // app.Run() on it and block PaddleOCR's only worker forever: every later image request would hang.
+        // Task.Yield moves the rest onto a thread-pool thread and frees the worker for the next image.
+        await Task.Yield();
         stopwatch.Stop();
 
         // Regions with no recognised characters get a NaN score; skip them.

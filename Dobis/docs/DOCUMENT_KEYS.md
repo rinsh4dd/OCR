@@ -243,7 +243,7 @@ The same list is served live by `GET /api/catalog`. This file is generated from 
 
 ## Notes
 
-- Arabic labels are matched only if the OCR engine reads Arabic. The default models are English (`PaddleOcr:Model = EnglishV5`, `Tesseract:Language = eng`). Use `ArabicV5` / `eng+ara` for Arabic documents.
+- Arabic labels are matched only if the OCR engine reads Arabic. The default model is English (`PaddleOcr:Model = EnglishV5`). Use `ArabicV5` for Arabic documents.
 - On invoices, receipts and other invoice-like documents, a plain `TRN` becomes `supplierTrn`, or `customerTrn` when it appears near "Bill To / Customer / Buyer". On other documents it stays `trn`.
 - An unlabelled `Date` becomes `invoiceDate` (invoices, bills), `transactionDate` (receipts) or `issueDate` (everything else).
 - `totalAmount` takes the largest labelled total on the page.

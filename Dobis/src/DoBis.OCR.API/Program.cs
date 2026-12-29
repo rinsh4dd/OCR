@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using DoBis.OCR.API.Middleware;
 using DoBis.OCR.API.Models;
+using DoBis.OCR.API.Security;
 using DoBis.OCR.Application;
 using DoBis.OCR.Application.Interfaces;
 using DoBis.OCR.Application.Services;
@@ -47,7 +48,7 @@ builder.Services.AddOpenApi(options =>
     {
         document.Info.Title = "DoBis OCR";
         document.Info.Description = "Upload a passport, ID card or any document image and get its details as JSON. " +
-                                    "Two engines: PaddleOCR and Tesseract.";
+                                    "Engine: PaddleOCR.";
         return Task.CompletedTask;
     });
 });
@@ -56,6 +57,9 @@ builder.Services.AddCors(o => o.AddPolicy(CorsPolicy, p => p
     .AllowAnyOrigin()
     .AllowAnyHeader()
     .AllowAnyMethod()));
+
+// OCR endpoint protection: X-OCR-KEY header (OcrKeyAttribute) + 20 calls per minute per IP.
+builder.Services.AddOcrRateLimit();
 
 builder.Services
     .AddApplication()
@@ -79,10 +83,11 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "ok",
     timestamp = DateTime.UtcNow,
-    engines = new[] { "PaddleOcr", "Tesseract" },
+    engines = new[] { "PaddleOcr" },
 })).ExcludeFromDescription();
 
 app.UseCors(CorsPolicy);
+app.UseRateLimiter();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
