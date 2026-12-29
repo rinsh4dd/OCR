@@ -1,6 +1,6 @@
 // Mirrors the DoBis OCR API response models.
 
-export type OcrEngine = 'PaddleOcr' | 'Tesseract';
+export type OcrEngine = 'PaddleOcr';
 
 export type DocumentType =
   | 'Generic'
@@ -73,7 +73,7 @@ export interface DocumentExtractionResult {
   elapsedMilliseconds: number;
 }
 
-/** UI state of one engine's request. */
+/** UI state of the extraction request. */
 export type EngineState =
   | { status: 'idle' }
   | { status: 'loading' }

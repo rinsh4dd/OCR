@@ -1,36 +1,29 @@
 import { useRef, useState } from 'react';
-import { API_BASE_URL, ApiError, extractDocument, validateFile } from './api/ocrApi';
-import { ComparisonTable } from './components/ComparisonTable';
+import { API_BASE_URL, ApiError, ENGINES, extractDocument, validateFile } from './api/ocrApi';
 import { DocumentViewer } from './components/DocumentViewer';
-import { EngineSelector, type EngineMode } from './components/EngineSelector';
 import { ResultCard } from './components/ResultCard';
 import { SampleGallery } from './components/SampleGallery';
 import { loadSample } from './data/samples';
 import { UploadZone } from './components/UploadZone';
-import type { EngineState, OcrEngine } from './types/ocr';
+import type { EngineState } from './types/ocr';
 
-const IDLE: Record<OcrEngine, EngineState> = {
-  PaddleOcr: { status: 'idle' },
-  Tesseract: { status: 'idle' },
-};
+const IDLE: EngineState = { status: 'idle' };
 
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [mode, setMode] = useState<EngineMode>('PaddleOcr');
-  const [results, setResults] = useState<Record<OcrEngine, EngineState>>(IDLE);
+  const [result, setResult] = useState<EngineState>(IDLE);
   const [activeSample, setActiveSample] = useState<string>();
   const abortRef = useRef<AbortController | null>(null);
 
-  const shownEngines: OcrEngine[] = mode === 'Both' ? ['PaddleOcr', 'Tesseract'] : [mode];
-  const loading = shownEngines.some((e) => results[e].status === 'loading');
+  const loading = result.status === 'loading';
 
   const selectFile = (selected: File) => {
     const error = validateFile(selected);
     setFileError(error);
     setFile(error ? null : selected);
     setActiveSample(undefined);
-    setResults(IDLE);
+    setResult(IDLE);
   };
 
   const clearFile = () => {
@@ -38,7 +31,7 @@ export default function App() {
     setFile(null);
     setFileError(null);
     setActiveSample(undefined);
-    setResults(IDLE);
+    setResult(IDLE);
   };
 
   const run = async (target: File | null = file) => {
@@ -47,28 +40,18 @@ export default function App() {
     const controller = new AbortController();
     abortRef.current = controller;
 
-    setResults((prev) => {
-      const next = { ...prev };
-      shownEngines.forEach((e) => (next[e] = { status: 'loading' }));
-      return next;
-    });
-
-    await Promise.all(
-      shownEngines.map(async (engine) => {
-        let state: EngineState;
-        try {
-          const { result, message } = await extractDocument(engine, target, controller.signal);
-          state = { status: 'success', result, message };
-        } catch (err) {
-          if (controller.signal.aborted) return;
-          state =
-            err instanceof ApiError
-              ? { status: 'error', message: err.message, errors: err.errors }
-              : { status: 'error', message: 'Something went wrong.', errors: [] };
-        }
-        setResults((prev) => ({ ...prev, [engine]: state }));
-      }),
-    );
+    setResult({ status: 'loading' });
+    try {
+      const { result: extracted, message } = await extractDocument('PaddleOcr', target, controller.signal);
+      setResult({ status: 'success', result: extracted, message });
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setResult(
+        err instanceof ApiError
+          ? { status: 'error', message: err.message, errors: err.errors }
+          : { status: 'error', message: 'Something went wrong.', errors: [] },
+      );
+    }
   };
 
   const pickSample = async (name: string) => {
@@ -78,10 +61,6 @@ export default function App() {
     setActiveSample(name);
     void run(sample);
   };
-
-  const paddle = results.PaddleOcr;
-  const tesseract = results.Tesseract;
-  const showComparison = shownEngines.length === 2 && paddle.status === 'success' && tesseract.status === 'success';
 
   return (
     <div className="min-h-screen">
@@ -116,7 +95,7 @@ export default function App() {
       {/* Toolbar */}
       <div style={{ background: 'white', borderBottom: '1px solid #e2e8f0' }}>
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5">
-          <EngineSelector value={mode} disabled={loading} onChange={setMode} />
+          <span className="text-sm text-gray-600"><span className="label mr-2">Engine</span>{ENGINES.PaddleOcr.label}</span>
           <div className="ml-auto flex items-center gap-3">
             {fileError && (
               <span className="flex items-center gap-1.5 rounded-md bg-red-50 px-3 py-1 text-xs text-red-700" role="alert">
@@ -167,12 +146,7 @@ export default function App() {
 
         {/* Col 3: Results */}
         <div className="min-w-0 space-y-4">
-          {shownEngines.map((engine) => (
-            <ResultCard key={engine} engine={engine} state={results[engine]} />
-          ))}
-          {showComparison && (
-            <ComparisonTable paddle={paddle.result} tesseract={tesseract.result} />
-          )}
+          <ResultCard engine="PaddleOcr" state={result} />
         </div>
       </main>
     </div>

@@ -6,12 +6,7 @@ export const ENGINES: Record<OcrEngine, { label: string; path: string; descripti
   PaddleOcr: {
     label: 'PaddleOCR',
     path: '/api/paddle-ocr/extract',
-    description: 'More accurate, best for passports and photos',
-  },
-  Tesseract: {
-    label: 'Tesseract',
-    path: '/api/tesseract-ocr/extract',
-    description: 'Faster, best for clean scans',
+    description: 'PP-OCRv5: passports, IDs, invoices, photos and scans',
   },
 };
 
@@ -47,7 +42,7 @@ export function validateFile(file: File): string | null {
   return null;
 }
 
-/** Uploads a document to one engine and returns the extracted details. Throws ApiError on failure. */
+/** Uploads a document and returns the extracted details. Throws ApiError on failure. */
 export async function extractDocument(
   engine: OcrEngine,
   file: File,

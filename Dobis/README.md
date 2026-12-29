@@ -42,7 +42,7 @@ dotnet run --project src/DoBis.OCR.API
 
 ## Web app (React)
 
-`web/` is a React + TypeScript (Vite) front end for both APIs, styled with Tailwind CSS v4 (plain light business UI). A sample gallery (`web/public/samples`, fictional data) lets you try a passport, Emirates ID, tax invoice, receipt, tenancy contract, trade licence, salary certificate, PDFs, Word and Excel files with one click.
+`web/` is a React + TypeScript (Vite) front end for the API, styled with Tailwind CSS v4 (plain light business UI). A sample gallery (`web/public/samples`, fictional data) lets you try a passport, Emirates ID, tax invoice, receipt, tenancy contract, trade licence, salary certificate, PDFs, Word and Excel files with one click.
 
 ```bash
 # terminal 1: API
@@ -55,7 +55,7 @@ npm run dev        # http://localhost:5173
 ```
 
 - Upload by drag-and-drop or file picker, with an image preview
-- Pick **PaddleOCR**. (The **Tesseract** and **Compare both** options still need removing from the web app: the API no longer has a Tesseract engine.)
+- Click **Extract** to read the document with PaddleOCR
 - Each result shows the document type, the MRZ check status, the extracted fields, every text line with its confidence, and the raw JSON (with a copy button)
 - File type and size are checked in the browser before upload. API errors show the `message` from `ApiResponse`
 - API address: `VITE_API_BASE_URL` (default `http://localhost:5133`, see `web/.env.example`)
